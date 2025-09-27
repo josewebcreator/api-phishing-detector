@@ -1,0 +1,18 @@
+# Nombre de la aplicación
+APP_NAME=phishguard-api
+APP_ENV=development
+
+# Conexión a PostgreSQL
+# Si corres localmente:
+DATABASE_URL=
+
+# Si corres dentro de Docker Compose (el servicio se llama "db"):
+# DATABASE_URL=postgresql+asyncpg://postgres:6339077Cesar..@db:5432/phishin_detector
+
+# Clave secreta para JWT (cámbiala por algo seguro)
+SECRET_KEY=super_secret_key
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+# API Key de Gemini (cuando la uses)
+GEMINI_API_KEY=tu_api_key_gemini_aqui
