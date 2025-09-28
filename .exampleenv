@@ -7,7 +7,7 @@ APP_ENV=development
 DATABASE_URL=
 
 # Si corres dentro de Docker Compose (el servicio se llama "db"):
-# DATABASE_URL=postgresql+asyncpg://postgres:6339077Cesar..@db:5432/phishin_detector
+# DATABASE_URL=postgresql+asyncpg://user:key@db:port/phishin_detector
 
 # Clave secreta para JWT (cámbiala por algo seguro)
 SECRET_KEY=super_secret_key
