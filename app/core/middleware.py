@@ -12,6 +12,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
             or request.url.path.startswith("/docs")
             or request.url.path.startswith("/openapi.json")
             or request.url.path.startswith("/health")
+            or request.url.path.startswith("/emails/classify") 
         ):
             return await call_next(request)
 
