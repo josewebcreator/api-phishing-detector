@@ -4,8 +4,6 @@ from app.models.fraudulent_emails import FraudulentEmail, FraudulentEmailRecipie
 from app.models.recipients import Recipient
 from app.views.fraudulent_emails import FraudulentEmailRead, FraudulentEmailWithRecipients
 from app.views.recipients import RecipientRead
-from app.models.recipients import Recipient
-from app.views.recipients import RecipientRead
 
 
 async def create_email_from_ai(
@@ -13,14 +11,20 @@ async def create_email_from_ai(
     is_phishing: bool,
     score: float,
     reason: str,
-    session: AsyncSession
+    session: AsyncSession,
+    *,
+    subject: str | None = None,
+    sender_email: str | None = None,
+    message_id: str | None = None,
 ) -> FraudulentEmailRead:
     """
-    Crea un registro de correo fraudulento a partir de la clasificación de Gemini.
+    Crea un registro de correo fraudulento a partir de la clasificación de IA.
+    Recibe opcionalmente subject, sender_email y message_id para no guardar "unknown".
     """
     new_email = FraudulentEmail(
-        subject="Clasificado por IA",        # placeholder
-        sender_email="unknown@mail.com",     # placeholder
+        subject=subject or "Clasificado por IA",
+        sender_email=(sender_email or "unknown@mail.com").strip(),
+        message_id=message_id,
         body=html_body,
         phishing_score=score,
         is_phishing=is_phishing
@@ -67,34 +71,44 @@ async def get_email_with_recipients(
         phishing_score=email.phishing_score,
         is_phishing=email.is_phishing,
         detected_at=email.detected_at,
-        recipients=recipient_schemas,  # 👈 ahora sí es List[RecipientRead]
+        recipients=recipient_schemas,
     )
-    
+
+
 async def create_email_with_recipients(
     html_body: str,
     is_phishing: bool,
     score: float,
     reason: str,
     recipients: list[dict],
-    session: AsyncSession
+    session: AsyncSession,
+    *,
+    subject: str | None = None,
+    sender_email: str | None = None,
+    message_id: str | None = None,
 ) -> FraudulentEmailRead:
     """
     Crea un correo fraudulento y sus destinatarios asociados (M:M).
+    Acepta opcionalmente subject, sender_email y message_id.
     """
-    # 1. Crear el correo
+    # 1. Crear el correo con los valores reales si se pasaron
     new_email = FraudulentEmail(
-        subject="Clasificado por IA",
-        sender_email="unknown@mail.com",
+        subject=subject or "Clasificado por IA",
+        sender_email=(sender_email or "unknown@mail.com").strip(),
+        message_id=message_id,
         body=html_body,
         phishing_score=score,
         is_phishing=is_phishing
     )
     session.add(new_email)
-    await session.flush()  # 👈 obtenemos el email_id antes de commit
+    await session.flush()  # obtenemos el email_id antes de commit
 
     # 2. Procesar recipients
     for r in recipients:
-        email_address = r.get("email")
+        email_address = (r.get("email") or "").strip().lower()
+        if not email_address:
+            continue
+
         is_internal = r.get("is_internal", False)
 
         # Buscar si ya existe

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 import uuid
 from datetime import datetime
 from typing import Optional, List
@@ -6,7 +6,7 @@ from app.views.recipients import RecipientRead
 
 class RecipientNested(BaseModel):
     recipient_id: uuid.UUID
-    email_address: EmailStr
+    email_address: str
     is_internal: bool
     is_active: bool
 
@@ -16,8 +16,8 @@ class RecipientNested(BaseModel):
 class FraudulentEmailWithRecipients(BaseModel):
     email_id: uuid.UUID
     message_id: Optional[str]
-    subject: str
-    sender_email: EmailStr
+    subject: Optional[str]
+    sender_email: Optional[str]
     body: Optional[str]
     phishing_score: Optional[float]
     is_phishing: bool
@@ -30,14 +30,14 @@ class FraudulentEmailWithRecipients(BaseModel):
 class FraudulentEmailCreate(BaseModel):
     message_id: Optional[str] = None
     subject: Optional[str] = None
-    sender_email: Optional[EmailStr] = None
+    sender_email: Optional[str] = None
     body: Optional[str] = None
 
 class FraudulentEmailRead(BaseModel):
     email_id: uuid.UUID
     message_id: Optional[str] = None
     subject: Optional[str] = None
-    sender_email: Optional[EmailStr] = None
+    sender_email: Optional[str] = None
     body: Optional[str] = None
     phishing_score: Optional[float] = None
     is_phishing: bool
